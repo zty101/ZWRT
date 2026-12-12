@@ -50,11 +50,16 @@ jobs:
           CONFIG_TARGET_zte=y
           CONFIG_TARGET_zte_zx279133=y
           CONFIG_TARGET_zte_zx279133_DEVICE_${DEVICE}=y
+          CONFIG_PACKAGE_miniupnpd-nftables=y
+          CONFIG_PACKAGE_luci-app-upnp=y
+          CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
           EOF
           make defconfig
           echo "=== device selection ==="
           grep -E "CONFIG_TARGET_zte_zx279133_DEVICE_.*=y" .config
           grep -E "^CONFIG_TARGET_zte(_zx279133)?=y" .config
+          echo "=== upnp packages ==="
+          grep -E "CONFIG_PACKAGE_(miniupnpd|luci-app-upnp|luci-i18n-upnp)" .config
 
       - name: Build firmware
         run: |
