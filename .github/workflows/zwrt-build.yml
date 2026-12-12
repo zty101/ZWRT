@@ -41,8 +41,17 @@ jobs:
           ref: ${{ github.event.inputs.source_ref || 'next' }}
           fetch-depth: 1
 
-      - name: Show source revision
+      - name: Pin source to upstream next
         run: |
+          git config user.email "ci@local"
+          git config user.name "ci"
+          git remote add upstream https://github.com/fxfall/ZWRT.git 2>/dev/null || true
+          git fetch --depth=1 upstream next
+          echo "fork HEAD        : $(git rev-parse HEAD)"
+          echo "upstream/next    : $(git rev-parse upstream/next)"
+          echo "upstream date    : $(git log -1 --format=%ad --date=iso upstream/next)"
+          git reset --hard upstream/next
+          echo "== build source pinned to upstream/next =="
           git log -1 --date=iso --format='commit=%H%nauthor=%an%ndate=%ad%nsubject=%s'
           grep -n -A4 "^define Device/${{ matrix.device }}" target/linux/zte/image/pon-onus.mk \
             || grep -rn -A4 "^define Device/${{ matrix.device }}" target/linux/zte/image/ || true
@@ -94,6 +103,8 @@ jobs:
         if: always()
         run: |
           mkdir -p out
+          git rev-parse HEAD > out/SOURCE_COMMIT.txt
+          git log -1 --format='%H %ad %s' --date=iso >> out/SOURCE_COMMIT.txt
           find bin/targets/zte -maxdepth 3 -type f \( -name '*.bin' -o -name '*.itb' -o -name 'sha256sums' \) -exec cp {} out/ \; 2>/dev/null || true
           ls -lh out || true
           (cd out && sha256sum * > SHA256SUMS.txt 2>/dev/null) || true
